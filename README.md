@@ -6,17 +6,20 @@ Compare one daily electricity trade at four ERCOT hubs:
 - **B:** choose hours with day-ahead prices; evaluate the trade at real-time prices.
 - **C:** choose hours with real-time prices known afterward (perfect hindsight).
 
-Set up from this folder:
+Set up with Python 3.12:
 
 ```bash
-cd ~/Documents/arbgap_core
+git clone https://github.com/Jsharsh33v/arbgap.git
+cd arbgap
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-mkdir -p data/raw
+python cli.py backtest
 ```
 
-Download and unzip the 2026 files into `data/raw/`:
+The prepared price file `data/prices.csv` is in the repository, so the tool runs right after
+install. To rebuild that file, run `mkdir -p data/raw`, then download and unzip the 2026 files
+into `data/raw/`:
 [NP4-180-ER (day-ahead)](https://www.ercot.com/mp/data-products/data-product-details?id=NP4-180-ER) and
 [NP6-785-ER (real-time)](https://www.ercot.com/mp/data-products/data-product-details?id=NP6-785-ER).
 The included May-July 2026 data have 92 days and 8,832 hourly rows across
@@ -24,7 +27,7 @@ HB_HOUSTON, HB_NORTH, HB_SOUTH, and HB_WEST. Hour 13 means 1-2 p.m. Central time
 If 2026 is incomplete, download both 2025 files and prepare with `--year 2025`.
 
 ```bash
-python prepare_data.py
+python prepare_data.py   # only after downloading the raw files
 python cli.py backtest
 python cli.py recommend --date 2026-07-01 --node HB_HOUSTON
 python cli.py backtest --wear 20
@@ -85,3 +88,14 @@ and with `split` on all 736. Planning 14 Houston days at once, `add` and `swap` 
 of the best profit and `split` earns all of it. `split` matched the exact answer in every
 case tested; that is evidence, not a proof. The model and each method are described in
 `docs/MODEL.md`.
+
+## Tests and checks
+
+```bash
+python -m pytest -q
+ruff check .
+```
+
+The 26 tests include a five-hour example checked by hand and a schedule that breaks the
+battery's limits on purpose. `ruff` is the linter, with its settings in `ruff.toml`. GitHub
+Actions runs both commands on every push (`.github/workflows/ci.yml`).

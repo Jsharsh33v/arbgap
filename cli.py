@@ -48,4 +48,7 @@ if __name__ == "__main__":
         print_report(daily, summarize(daily), paired_tests(daily), profit_statement(daily),
                      business_summary(daily, args.mw), args.eff, args.wear)
     else:
-        recommend(prices, args.date, args.node, args.eff, args.wear)
+        try:
+            recommend(prices, args.date, args.node, args.eff, args.wear)
+        except ValueError as error:
+            parser.error(str(error))

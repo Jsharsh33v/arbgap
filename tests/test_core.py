@@ -5,6 +5,7 @@ from backtest import backtest, business_summary, paired_tests, run_day
 from report import p_text, percent, usd
 from sensitivity import sensitivity
 from battery import Battery, check_plan
+from cli import recommend
 
 
 def test_five_hour_example():
@@ -140,3 +141,10 @@ def test_report_formatting():
     assert p_text(0.05002) == "0.0500"
     assert percent(2570.7, 0.40) == "n/a"  # base under $1, so no percent
     assert percent(106.4, 6.24) == "+106%"
+
+
+def test_recommend_rejects_a_date_that_is_not_in_the_data():
+    prices = pd.DataFrame({"date": ["2026-07-01"] * 24, "node": ["HB_HOUSTON"] * 24,
+                           "hour": range(24), "da_price": [20.0] * 24, "rt_price": [20.0] * 24})
+    with pytest.raises(ValueError):
+        recommend(prices, "2026-12-25", "HB_HOUSTON")
